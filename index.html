@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 11 Chemistry Chapter 1 Quiz</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #quiz-container {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 { text-align: center; color: var(--primary); }
+        .progress { color: #666; margin-bottom: 20px; font-weight: bold; }
+
+        .question-box { margin-bottom: 25px; }
+        .question-text { font-size: 1.1rem; margin-bottom: 15px; font-weight: 600; }
+        .marks { font-size: 0.8rem; color: var(--secondary); background: #e1f0fa; padding: 2px 8px; border-radius: 4px; }
+
+        .options-list { list-style: none; padding: 0; }
+        .option-item {
+            background: #fff;
+            border: 2px solid #ddd;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-item:hover { border-color: var(--secondary); background: #f0f8ff; }
+        .option-item.correct { background: var(--success) !important; color: white; border-color: var(--success); }
+        .option-item.wrong { background: var(--error) !important; color: white; border-color: var(--error); }
+
+        #controls { display: flex; justify-content: space-between; margin-top: 20px; }
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-next { background: var(--secondary); color: white; }
+        .btn-next:disabled { background: #ccc; cursor: not-allowed; }
+
+        #result-area { text-align: center; display: none; }
+        .score-display { font-size: 2rem; color: var(--primary); margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Chapter 1: Basic Concepts</h1>
+    <div id="quiz-body">
+        <div class="progress">Question <span id="current-idx">1</span> of 25</div>
+        <div id="question-container"></div>
+        <div id="controls">
+            <button class="btn-next" id="next-btn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+    </div>
+
+    <div id="result-area">
+        <h2>Quiz Completed!</h2>
+        <div class="score-display">Your Score: <span id="final-score">0</span> / 45</div>
+        <button class="btn-next" onclick="location.reload()">Restart Quiz</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "What is the SI unit of luminous intensity?", o: ["Lumen", "Candela", "Watt", "Lux"], a: 1, m: 1 },
+        { q: "How many significant figures are in 0.0050?", o: ["1", "2", "3", "4"], a: 1, m: 1 },
+        { q: "Which law states that 'Matter can neither be created nor destroyed'?", o: ["Law of Definite Proportions", "Avogadro Law", "Law of Conservation of Mass", "Dalton's Law"], a: 2, m: 1 },
+        { q: "Calculate the molar mass of Heavy Water (D2O).", o: ["18 g", "20 g", "19 g", "22 g"], a: 1, m: 2 },
+        { q: "One mole of any gas at STP occupies how much volume?", o: ["22.4 L", "24.2 L", "11.2 L", "22.7 L"], a: 0, m: 1 },
+        { q: "Which concentration term is independent of temperature?", o: ["Molarity", "Normality", "Molality", "Formality"], a: 2, m: 1 },
+        { q: "The number of atoms in 1 mole of Oxygen molecule (O2) is:", o: ["6.022 x 10^23", "12.044 x 10^23", "3.011 x 10^23", "16 x 10^23"], a: 1, m: 2 },
+        { q: "Empirical formula of Glucose (C6H12O6) is:", o: ["CHO", "CH2O", "C2H4O2", "CH3O"], a: 1, m: 1 },
+        { q: "Which is the limiting reagent if 2g H2 reacts with 8g O2 to form H2O?", o: ["H2", "O2", "H2O", "None"], a: 1, m: 3 },
+        { q: "1 atomic mass unit (amu) is equal to:", o: ["1/12 mass of C-12", "Mass of H-1", "1/16 mass of O-16", "Mass of 1 electron"], a: 0, m: 1 },
+        { q: "Ratio of volumes of H2, Cl2 and HCl in H2 + Cl2 -> 2HCl is 1:1:2. This illustrates:", o: ["Law of Multiple Proportions", "Gay Lussac's Law", "Avogadro's Law", "Reciprocal Proportions"], a: 1, m: 2 },
+        { q: "Mass percentage of Carbon in CH4 is approximately:", o: ["25%", "50%", "75%", "80%"], a: 2, m: 2 },
+        { q: "A solution is 3M NaCl. Its density is 1.25 g/mL. What is its Molality?", o: ["2.79 m", "3.05 m", "2.10 m", "3.75 m"], a: 0, m: 5 },
+        { q: "The prefix 'femto' stands for:", o: ["10^-12", "10^-15", "10^-9", "10^-18"], a: 1, m: 1 },
+        { q: "Avogadro's number represents number of entities in:", o: ["1g of substance", "1 mole of substance", "22.4L of liquid", "1kg of substance"], a: 1, m: 1 },
+        { q: "Molecular mass of a gas with Vapor Density 30 is:", o: ["15", "30", "60", "90"], a: 2, m: 2 },
+        { q: "The sum of 12.11, 18.0 and 1.012 in correct significant figures is:", o: ["31.122", "31.12", "31.1", "31"], a: 2, m: 2 },
+        { q: "How many moles of H2 are needed to produce 20 moles of ammonia?", o: ["10", "20", "30", "40"], a: 2, m: 2 },
+        { q: "Which contains the maximum number of molecules?", o: ["7g N2", "2g H2", "16g NO2", "16g O2"], a: 1, m: 3 },
+        { q: "Percentage of Copper in two samples of CuO was found same. This proves:", o: ["Multiple Proportions", "Definite Proportions", "Conservation of mass", "Law of Octaves"], a: 1, m: 1 },
+        { q: "Standard unit for mass in SI is:", o: ["Gram", "Kilogram", "Milligram", "Pound"], a: 1, m: 1 },
+        { q: "Number of atoms in 52u of He is:", o: ["13", "52", "13 x Avogadro", "4"], a: 0, m: 2 },
+        { q: "A compound has molar mass 78 and empirical formula CH. Molecular formula is:", o: ["C2H2", "C6H6", "C5H5", "C4H4"], a: 1, m: 2 },
+        { q: "Molarity of pure water is:", o: ["18", "55.5", "100", "1"], a: 1, m: 2 },
+        { q: "What is the mass of 1 molecule of CO2 in grams?", o: ["44g", "7.3 x 10^-23g", "6.022 x 10^-23g", "2.2 x 10^-23g"], a: 1, m: 2 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const qContainer = document.getElementById('question-container');
+        const q = questions[currentQuestion];
+        
+        document.getElementById('current-idx').innerText = currentQuestion + 1;
+        document.getElementById('next-btn').disabled = true;
+
+        qContainer.innerHTML = `
+            <div class="question-box">
+                <div class="question-text">${q.q} <span class="marks">${q.m} Marks</span></div>
+                <div class="options-list" id="options">
+                    ${q.o.map((opt, i) => `<div class="option-item" onclick="checkAnswer(${i})">${opt}</div>`).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function checkAnswer(selectedIdx) {
+        const q = questions[currentQuestion];
+        const options = document.getElementById('options').children;
+        
+        if (document.getElementById('next-btn').disabled === false) return;
+
+        if (selectedIdx === q.a) {
+            options[selectedIdx].classList.add('correct');
+            score += q.m;
+        } else {
+            options[selectedIdx].classList.add('wrong');
+            options[q.a].classList.add('correct');
+        }
+
+        document.getElementById('next-btn').disabled = false;
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-body').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('final-score').innerText = score;
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
